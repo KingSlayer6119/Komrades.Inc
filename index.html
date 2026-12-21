@@ -53,7 +53,7 @@ const SUPABASE_URL = "https://dbujvoompaalddqprzbg.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRidWp2b29tcGFhbGRkcXByemJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzI1ODEsImV4cCI6MjExMzQwODU4MX0.9YIdjsmL48hCbN8hN9tl-AWi9hlHCwDh-pZMioWUdMc";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{lock:async(_n,_t,fn)=>await fn()}});
 const MEDIA=SUPABASE_URL+"/storage/v1/object/public/media/";
 const img=u=>(u&&u.startsWith(MEDIA))?u:"";
 let me=null,PR={},P=[],view="feed",vu=null,q="",mode="login",draft={},file=null,editing=false,busy=false;
@@ -162,5 +162,6 @@ async function start(session){
  try{if(me){await load();if(!PR[me.id]){await new Promise(r=>setTimeout(r,800));await load()}}}catch(e){fail(e)}
  render();
 }
-sb.auth.onAuthStateChange((_ev,s)=>{setTimeout(()=>start(s),0)});
+let lastTok;sb.auth.onAuthStateChange((_ev,s)=>{const k=s?s.access_token:"none";if(k===lastTok&&_ev!=="SIGNED_OUT")return;lastTok=k;setTimeout(()=>start(s),0)});
+setTimeout(()=>{if($("#app").textContent.trim()==="loading…")$("#app").innerHTML='<p class="mut" style="text-align:center">Still loading? Close other scrawl tabs, then refresh.</p>'},8000);
 </script></body></html>
