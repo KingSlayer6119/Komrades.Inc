@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>scrawl</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2efe8;--ink:#111;--card:#fffdf7;--mut:#777;--ac:#ff4d1c;--ac2:#2b3cff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#101010;--ink:#f2efe8;--card:#1a1a1a;--mut:#999;--ac:#ff6a3d;--ac2:#7c88ff;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Space Mono',ui-monospace,Menlo,Consolas,monospace;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:640px;margin:0 auto;padding:14px 14px 80px}
+nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.logo{font-weight:700;font-size:26px;letter-spacing:-.06em;transform:rotate(-4deg);margin-right:auto;text-decoration:underline wavy var(--ac)}
+button,input,textarea{font:inherit;color:var(--ink)}
+.b{background:var(--card);border:2px solid var(--ink);padding:5px 11px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.b:hover{transform:translate(-1px,-1px)}.b.on{background:var(--ink);color:var(--bg)}.b.ac{background:var(--ac);color:#111}
+.b.sm{padding:1px 7px;box-shadow:2px 2px 0 var(--ink);font-size:13px}
+.b:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+input,textarea{width:100%;background:var(--card);border:2px solid var(--ink);padding:8px;border-radius:0;margin-bottom:8px}
+textarea{resize:vertical;min-height:70px}
+.post{background:var(--card);border:2px solid var(--ink);padding:12px;margin:0 0 18px;box-shadow:5px 5px 0 var(--ink)}
+.post:nth-child(3n){border-style:dashed}
+.hd{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.av{width:38px;height:38px;border:2px solid var(--ink);background:var(--ac) center/cover;flex:none;display:grid;place-items:center;font-weight:700;cursor:pointer;color:#111}
+.nm{font-weight:700;cursor:pointer;background:none;border:0;padding:0;text-align:left}.tm{color:var(--mut);font-size:12px}
+.tx{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 10px}
+.ac{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sc{font-weight:700;min-width:2ch;text-align:center}
+.cm{border-left:3px solid var(--ac);margin:10px 0 0 4px;padding-left:10px}
+.cm p{margin:4px 0;overflow-wrap:anywhere}
+.ban{height:150px;border:2px solid var(--ink);background:var(--ac2) center/cover;margin-bottom:-26px}
+.big{width:84px;height:84px;margin-left:14px;font-size:34px;cursor:default;box-shadow:3px 3px 0 var(--ink)}
+.stk{display:inline-block;background:var(--ac);color:#111;padding:0 6px;transform:rotate(-3deg);font-weight:700;font-size:12px;border:2px solid var(--ink)}
+.mut{color:var(--mut)}.row{display:flex;gap:8px;margin:8px 0;align-items:center}.row input{margin:0}
+.card{background:var(--card);border:2px solid var(--ink);padding:14px;margin-bottom:18px;box-shadow:5px 5px 0 var(--ink)}
+h2{margin:18px 0 10px;font-size:15px;text-transform:uppercase;letter-spacing:.12em}
+a{color:var(--ac2)}
+</style></head><body><main>
+<nav id="nav"></nav><div id="app"><p class="mut">loading…</p></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* 1) PASTE YOUR OWN VALUES (Supabase > Project Settings > API). The anon key is meant to be public. */
+const SUPABASE_URL = "https://dbujvoompaalddqprzbg.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRidWp2b29tcGFhbGRkcXByemJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzI1ODEsImV4cCI6MjExMzQwODU4MX0.9YIdjsmL48hCbN8hN9tl-AWi9hlHCwDh-pZMioWUdMc";
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+if (SUPABASE_URL.startsWith("PASTE")) { $("#app").innerHTML = '<div class="card">Open index.html and paste your Supabase URL and anon key at the top of the script.</div>'; throw new Error("not configured"); }
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const MEDIA = SUPABASE_URL + "/storage/v1/object/public/media/";
+const img = u => (u && u.startsWith(MEDIA)) ? u : "";
+let me = null, PR = {}, P = [], view = "feed", vu = null, q = "", mode = "login", draft = {}, msg = "";
+
+function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return h}
+function ago(t){const s=(Date.now()-new Date(t))/1e3;return s<60?"now":s<3600?Math.floor(s/60)+"m":s<86400?Math.floor(s/3600)+"h":Math.floor(s/86400)+"d"}
+function av(id,cls=""){const u=PR[id]||{},i=img(u.avatar_url);return `<div class="av ${cls}" data-u="${esc(id)}" style="${i?`background-image:url(${esc(i)})`:""}">${i?"":esc((u.username||"?")[0].toUpperCase())}</div>`}
+function nm(id){return `<button class="nm" data-u="${esc(id)}">@${esc((PR[id]||{}).username||"ghost")}</button>`}
+const score = p => p.votes.reduce((a,v)=>a+v.value,0);
+
+function postHTML(p){
+ const cs=[...p.comments].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+ const mv=(p.votes.find(v=>v.user_id===me.id)||{}).value||0, liked=p.likes.some(l=>l.user_id===me.id), r=(hash(p.id)%25)/10-1.2;
+ return `<article class="post" data-p="${esc(p.id)}" style="transform:rotate(${r}deg)"><div class="hd">${av(p.user_id)}<div>${nm(p.user_id)}<div class="tm">${ago(p.created_at)}</div></div>${p.user_id===me.id?`<button class="b sm" data-del="${esc(p.id)}" style="margin-left:auto">x</button>`:""}</div>
+ <div class="tx">${esc(p.body)}</div><div class="ac"><button class="b sm ${mv>0?"ac":""}" data-v="1">▲</button><span class="sc">${score(p)}</span><button class="b sm ${mv<0?"ac":""}" data-v="-1">▼</button>
+ <button class="b sm ${liked?"ac":""}" data-like>${liked?"♥":"♡"} ${p.likes.length}</button><span class="mut">${cs.length} replies</span></div>
+ <div class="cm">${cs.map(c=>`<p>${nm(c.user_id)} ${esc(c.body)}</p>`).join("")}<div class="row"><input maxlength="300" placeholder="reply…" data-ci="${esc(p.id)}" value="${esc(draft[p.id]||"")}"><button class="b sm" data-c>go</button></div></div></article>`}
+
+function render(){
+ const a=$("#app"), nav=$("#nav");
+ if(!me){
+  nav.innerHTML='<span class="logo">scrawl</span>';
+  a.innerHTML=`<div class="card"><h2>${mode==="login"?"log in":"sign up"}</h2>
+  ${mode==="signup"?'<input id="un" maxlength="20" placeholder="username" autocomplete="username">':""}
+  <input id="em" type="email" placeholder="email" autocomplete="email"><input id="pw" type="password" placeholder="password (6+ chars)" autocomplete="${mode==="login"?"current-password":"new-password"}">
+  <div class="row"><button class="b ac" id="go">${mode==="login"?"log in":"join"}</button><button class="b" id="sw">${mode==="login"?"need an account?":"have an account?"}</button></div><p class="mut" id="er">${esc(msg)}</p></div>`;return}
+ const mine=PR[me.id];
+ nav.innerHTML='<span class="logo">scrawl</span>'+["feed","explore","me"].map(k=>`<button class="b ${view===k?"on":""}" data-nav="${k}">${k}</button>`).join("")+'<button class="b" id="lo">out</button>';
+ let h="";
+ if(view==="feed"){h=`<div class="card"><textarea id="nt" maxlength="500" placeholder="say something…">${esc(draft.new||"")}</textarea><div class="row"><button class="b ac" id="pb">post</button></div></div>`+(P.map(postHTML).join("")||'<p class="mut">nothing here. be first.</p>')}
+ else if(view==="explore"){
+  const s=q.toLowerCase(),us=Object.values(PR).filter(u=>!s||u.username.toLowerCase().includes(s)),
+  pp=P.filter(p=>!s||p.body.toLowerCase().includes(s)||((PR[p.user_id]||{}).username||"").toLowerCase().includes(s)),
+  hot=p=>score(p)+p.likes.length;
+  h=`<input id="sq" placeholder="search people and posts…" value="${esc(q)}"><h2>people</h2>`+(us.map(u=>`<div class="hd">${av(u.id)}${nm(u.id)}<span class="mut">${esc((u.bio||"").slice(0,50))}</span></div>`).join("")||'<p class="mut">no one.</p>')+`<h2>${s?"matches":"hot right now"}</h2>`+[...pp].sort((a,b)=>hot(b)-hot(a)).map(postHTML).join("");
+ } else {
+  const id=view==="me"?me.id:vu,u=PR[id];
+  if(!u)h='<p class="mut">lost.</p>';
+  else{const b=img(u.banner_url);
+   h=`<div class="ban" style="${b?`background-image:url(${esc(b)})`:""}"></div>${av(id,"big")}<h2 style="margin-top:10px">@${esc(u.username)} <span class="stk">${P.filter(p=>p.user_id===id).length} posts</span></h2><p>${esc(u.bio||"no bio.")}</p>`;
+   if(id===me.id)h+=`<div class="card"><h2>customise</h2><textarea id="bio" maxlength="160" placeholder="bio">${esc(u.bio||"")}</textarea><div class="row"><button class="b" id="sb">save bio</button></div><div class="row"><label class="b">picture<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" id="fa" hidden></label><label class="b">banner<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" id="fb" hidden></label></div><p class="mut" id="er">${esc(msg)}</p></div>`;
+   h+=P.filter(p=>p.user_id===id).map(postHTML).join("");}
+ }
+ const f=document.activeElement,fid=f&&f.id,ci=f&&f.dataset&&f.dataset.ci,pos=f&&f.selectionStart;
+ a.innerHTML=h;
+ const n=fid?document.getElementById(fid):ci?a.querySelector(`[data-ci="${ci}"]`):null;if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}
+}
+
+async function load(){
+ const [pr,po]=await Promise.all([sb.from("profiles").select("*"),sb.from("posts").select("*, comments(id,user_id,body,created_at), likes(user_id), votes(user_id,value)").order("created_at",{ascending:false}).limit(200)]);
+ if(pr.error||po.error){msg=(pr.error||po.error).message;return}
+ PR={};pr.data.forEach(u=>PR[u.id]=u);P=po.data;
+}
+async function refresh(){if(!me)return;const f=document.activeElement;if(f&&(f.tagName==="INPUT"||f.tagName==="TEXTAREA")&&f.value)return;await load();render()}
+function fail(e){msg=e.message||String(e);const x=$("#er");if(x)x.textContent=msg}
+
+document.addEventListener("input",e=>{const t=e.target;if(t.id==="nt")draft.new=t.value;if(t.dataset.ci)draft[t.dataset.ci]=t.value;if(t.id==="sq"){q=t.value;render()}});
+document.addEventListener("click",async e=>{
+ const t=e.target.closest("button,.av"),pe=e.target.closest("[data-p]");if(!t)return;
+ try{
+  if(t.id==="sw"){mode=mode==="login"?"signup":"login";msg="";render()}
+  else if(t.id==="go"){
+   const em=$("#em").value.trim(),pw=$("#pw").value;msg="";
+   if(mode==="signup"){
+    const un=$("#un").value.trim().replace(/[^\w.-]/g,"").slice(0,20);
+    if(un.length<2)return fail({message:"username needs 2+ letters or numbers"});
+    const {data:ex}=await sb.from("profiles").select("id").ilike("username",un).limit(1);
+    if(ex&&ex.length)return fail({message:"username taken"});
+    const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{username:un}}});
+    if(error)return fail(error);
+    if(!data.session){msg="check your email to confirm, then log in.";mode="login";render()}
+   } else {const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)return fail(error)}
+  }
+  else if(t.id==="lo"){await sb.auth.signOut()}
+  else if(t.dataset.nav){view=t.dataset.nav;msg="";render()}
+  else if(t.dataset.u){view="user";vu=t.dataset.u;scrollTo(0,0);render()}
+  else if(t.id==="pb"){const v=$("#nt").value.trim();if(!v)return;draft.new="";const {error}=await sb.from("posts").insert({user_id:me.id,body:v});if(error)throw error;await load();render()}
+  else if(t.dataset.del){const {error}=await sb.from("posts").delete().eq("id",t.dataset.del);if(error)throw error;await load();render()}
+  else if(t.dataset.like!==undefined&&pe){const id=pe.dataset.p,p=P.find(x=>x.id===id);
+   const r=p.likes.some(l=>l.user_id===me.id)?await sb.from("likes").delete().match({post_id:id,user_id:me.id}):await sb.from("likes").insert({post_id:id,user_id:me.id});
+   if(r.error)throw r.error;await load();render()}
+  else if(t.dataset.v&&pe){const id=pe.dataset.p,v=+t.dataset.v,p=P.find(x=>x.id===id),cur=(p.votes.find(x=>x.user_id===me.id)||{}).value;
+   const r=cur===v?await sb.from("votes").delete().match({post_id:id,user_id:me.id}):await sb.from("votes").upsert({post_id:id,user_id:me.id,value:v},{onConflict:"post_id,user_id"});
+   if(r.error)throw r.error;await load();render()}
+  else if(t.dataset.c!==undefined&&pe){const v=pe.querySelector("input").value.trim();if(!v)return;draft[pe.dataset.p]="";const {error}=await sb.from("comments").insert({post_id:pe.dataset.p,user_id:me.id,body:v});if(error)throw error;await load();render()}
+  else if(t.id==="sb"){const {error}=await sb.from("profiles").update({bio:$("#bio").value.slice(0,160)}).eq("id",me.id);if(error)throw error;await load();render()}
+ }catch(err){fail(err)}
+});
+document.addEventListener("change",async e=>{
+ const f=e.target.files&&e.target.files[0];if(!f||!["fa","fb"].includes(e.target.id))return;
+ if(f.size>4e6)return fail({message:"max 4 MB"});
+ try{
+  const kind=e.target.id==="fa"?"avatar":"banner",ext=(f.type.split("/")[1]||"png").replace("jpeg","jpg"),path=`${me.id}/${kind}-${Date.now()}.${ext}`;
+  const up=await sb.storage.from("media").upload(path,f,{contentType:f.type});if(up.error)throw up.error;
+  const url=sb.storage.from("media").getPublicUrl(path).data.publicUrl;
+  const {error}=await sb.from("profiles").update(kind==="avatar"?{avatar_url:url}:{banner_url:url}).eq("id",me.id);if(error)throw error;
+  await load();render();
+ }catch(err){fail(err)}
+});
+
+async function start(session){
+ me=session?session.user:null;
+ if(me){await load();if(!PR[me.id]){await new Promise(r=>setTimeout(r,800));await load()}}
+ render();
+}
+sb.auth.onAuthStateChange((_ev,s)=>start(s));
+setInterval(refresh,20000);
+</script></body></html>
