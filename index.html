@@ -150,9 +150,9 @@ document.addEventListener("change",async e=>{
 
 async function start(session){
  me=session?session.user:null;
- if(me){await load();if(!PR[me.id]){await new Promise(r=>setTimeout(r,800));await load()}}
+ try{if(me){await load();if(!PR[me.id]){await new Promise(r=>setTimeout(r,800));await load()}}}catch(e){msg=e.message||String(e)}
  render();
 }
-sb.auth.onAuthStateChange((_ev,s)=>start(s));
+sb.auth.onAuthStateChange((_ev,s)=>{setTimeout(()=>start(s),0)});
 setInterval(refresh,20000);
 </script></body></html>
