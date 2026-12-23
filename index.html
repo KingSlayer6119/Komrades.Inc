@@ -4,8 +4,7 @@
 <title>scrawl</title>
 <link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fafafa;--card:#fff;--ink:#262626;--mut:#8e8e8e;--line:#dbdbdb;--blue:#0095f6;--red:#ed4956;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#121212;--ink:#f5f5f5;--mut:#a8a8a8;--line:#262626;color-scheme:dark}}
+:root{--bg:#0a0a0f;--card:#14141b;--ink:#f2f2f5;--mut:#9a9aa8;--line:#272731;--blue:#e6a8d6;--red:#ff5d73;--grad:linear-gradient(135deg,#7a1f4f,#3b1a5c);color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;padding-left:68px}
 body.out{padding-left:0}
@@ -37,16 +36,28 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .add input{flex:1;border:0;background:none;outline-offset:0}
 input[type=text],input[type=email],input[type=password],textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:9px;margin-bottom:8px}
 textarea{resize:vertical;min-height:64px}
-.pw{position:relative}.pw input{padding-right:42px}.eye{position:absolute;right:4px;top:3px;background:none;border:0;cursor:pointer;padding:6px;opacity:.65}
-.btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:8px 16px;font-weight:600;cursor:pointer}.btn.gr{background:var(--line);color:var(--ink)}.btn.sm{padding:5px 12px;font-size:13px}
+.btn{background:var(--grad);color:#fff;border:0;border-radius:8px;padding:8px 16px;font-weight:600;cursor:pointer}.btn.gr{background:var(--line);color:var(--ink)}.btn.sm{padding:5px 12px;font-size:13px}
 .comp{padding:12px}.crow{display:flex;align-items:center;gap:12px}.crow .btn{margin-left:auto}
 .pills{display:flex;gap:8px;padding:0 12px 12px}.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 14px;cursor:pointer;font-weight:600}.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pro{display:flex;gap:22px;align-items:center;padding:0 16px}
 .pro .av{width:80px;height:80px;font-size:32px;border:3px solid var(--card)}
 .ban{height:130px;background:linear-gradient(45deg,#feda75,#d62976,#4f5bd5) center/cover}
 .st{display:flex;gap:18px}.st .stb{background:none;border:0;cursor:pointer;text-align:center;padding:0}.st b{display:block}
-.auth{max-width:350px;margin:40px auto;padding:24px}.auth .logo{font-size:44px;text-align:center;display:block;margin-bottom:14px}
 .mut{color:var(--mut);padding:0 12px}h3{margin:18px 12px 8px;font-size:14px}.bk{padding:8px 14px}
+body.out{background-color:#07070b;background-image:radial-gradient(700px 420px at 50% 18%,rgba(122,31,79,.28),transparent),radial-gradient(circle at 20% 30%,rgba(255,255,255,.4) 0 1px,transparent 1.6px),radial-gradient(circle at 70% 65%,rgba(255,255,255,.28) 0 1px,transparent 1.6px),linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:auto,140px 140px,190px 190px,44px 44px,44px 44px}
+body.out header{display:none}body.out main{max-width:none;padding:0}
+.authwrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 20px}
+.acol{width:100%;max-width:380px;text-align:center}.acol svg.logo{margin:0 auto 22px}
+.acol h1{font-size:34px;line-height:1.15;margin:0 0 14px;font-weight:800;letter-spacing:-.02em}
+.acol .sw{margin:0 0 26px;color:var(--ink)}
+.fields{background:var(--card);border:1px solid #33333f;border-radius:16px;margin-bottom:18px;overflow:hidden;text-align:left}
+.frow{display:flex;align-items:center;gap:12px;padding:0 14px;color:var(--mut)}.frow+.frow{border-top:1px solid #2a2a35}
+.fields input[type]{flex:1;min-width:0;border:0;background:transparent;margin:0;border-radius:0;padding:16px 0;font-size:16px;color:var(--ink)}
+.fields input[type]:focus-visible{outline:none}.frow:focus-within{box-shadow:inset 0 0 0 2px #8a3a6e}
+.eye{background:none;border:0;cursor:pointer;padding:6px;color:var(--mut)}.eye:hover{color:var(--ink)}
+.fg{background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;margin-bottom:22px;padding:4px}
+.cta{width:100%;height:54px;border:0;border-radius:14px;background:var(--grad);color:#fff;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 10px 34px rgba(122,31,79,.4);margin-top:4px}.cta:hover{filter:brightness(1.12)}
+@media(min-width:900px){main{max-width:640px}.acol{max-width:520px}.acol h1{font-size:48px}.acol svg.logo{width:84px;height:84px}.fields input[type]{padding:20px 0;font-size:17px}.cta{height:60px;font-size:18px}}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;z-index:9;display:none;max-width:90vw}
 </style></head><body class="out">
 <nav class="rail" id="rail" hidden></nav>
@@ -62,8 +73,8 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{lock:async(_n,_t,fn)=>await fn()}});
 const MEDIA=SUPABASE_URL+"/storage/v1/object/public/media/";
 const img=u=>(u&&u.startsWith(MEDIA))?u:"";
-let me=null,PR={},P=[],F=[],view="feed",vname="",sub="",q="",mode="login",draft={},file=null,editing=false,busy=false,feedMode="all";
-const ICON={home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/>',plus:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',cm:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/>',eye:'<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/>'};
+let me=null,PR={},P=[],F=[],view="feed",vname="",sub="",q="",mode="login",draft={},file=null,editing=false,busy=false,feedMode="all",recovery=false;
+const ICON={home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/>',plus:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',cm:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',eye:'<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/>'};
 const ic=(k,w=26,on)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="${on?"currentColor":"none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ICON[k]}</svg>`;
 const heart=on=>`<svg width="26" height="26" viewBox="0 0 24 24" fill="${on?"#ed4956":"none"}" stroke="${on?"#ed4956":"currentColor"}" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.4-9.5 9-9.5 9z"/></svg>`;
 function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",4500)}
@@ -100,10 +111,15 @@ function postHTML(p){
  ${cs.map(c=>`<div class="cmt"><b>${esc((PR[c.user_id]||{}).username||"ghost")}</b> ${esc(c.body)}</div>`).join("")}
  <div class="add"><input type="text" maxlength="300" placeholder="Add a comment…" data-ci="${esc(p.id)}" value="${esc(draft[p.id]||"")}"><button class="lnk" data-c>Post</button></div></article>`}
 
+const LOGO='<svg class="logo" width="68" height="68" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e07ab0"/><stop offset="1" stop-color="#5a2a8f"/></linearGradient></defs><path d="M8 12a6 6 0 0 1 6-6h36a6 6 0 0 1 6 6v22c0 13-12 21-24 26C20 55 8 47 8 34z" fill="url(#lg)"/><path d="M32 18l3.8 9.2L45 31l-9.2 3.8L32 44l-3.8-9.2L19 31l9.2-3.8z" fill="#0a0a0f"/></svg>';
+const pwRow=ac=>`<div class="frow">${ic("lock",18)}<input type="password" id="pw" placeholder="Password (6+ characters)" autocomplete="${ac}"><button type="button" class="eye" id="eye" aria-label="Show password">${ic("eye",20)}</button></div>`;
+function authHTML(){const su=mode==="signup";
+ return `<div class="authwrap"><div class="acol">${LOGO}<h1>${su?"Create your<br>Account":"Sign in to your<br>Account"}</h1><p class="sw">${su?"Already have an account?":"Don't have an account?"} <button class="lnk" id="sw">${su?"Log In":"Sign Up"}</button></p><div class="fields">${su?`<div class="frow">${ic("user",18)}<input type="text" id="un" maxlength="20" placeholder="Username" autocomplete="username"></div>`:""}<div class="frow">${ic("mail",18)}<input type="email" id="em" placeholder="Email" autocomplete="email"></div>${pwRow(su?"new-password":"current-password")}</div>${su?"":'<button class="fg" id="fg">Forgot Your Password ?</button>'}<button class="cta" id="go">${su?"Sign Up":"Log In"}</button></div></div>`}
+const recHTML=()=>`<div class="authwrap"><div class="acol">${LOGO}<h1>Set a new<br>password</h1><p class="sw">Pick something you’ll remember.</p><div class="fields">${pwRow("new-password")}</div><button class="cta" id="upd">Update password</button></div></div>`;
 function render(){
  const a=$("#app"),rail=$("#rail"),lo=$("#lo");
- if(!me){rail.hidden=true;lo.hidden=true;document.body.classList.add("out");
-  a.innerHTML=`<div class="box auth"><span class="logo">scrawl</span>${mode==="signup"?'<input type="text" id="un" maxlength="20" placeholder="Username" autocomplete="username">':""}<input type="email" id="em" placeholder="Email" autocomplete="email"><div class="pw"><input type="password" id="pw" placeholder="Password (6+ characters)" autocomplete="${mode==="login"?"current-password":"new-password"}"><button type="button" class="eye" id="eye" aria-label="Show password">${ic("eye",22)}</button></div><button class="btn" id="go" style="width:100%">${mode==="login"?"Log in":"Sign up"}</button><p style="text-align:center;margin:16px 0 0">${mode==="login"?"No account?":"Have an account?"} <button class="lnk" id="sw">${mode==="login"?"Sign up":"Log in"}</button></p></div>`;return}
+ if(recovery){rail.hidden=true;lo.hidden=true;document.body.classList.add("out");a.innerHTML=recHTML();return}
+ if(!me){rail.hidden=true;lo.hidden=true;document.body.classList.add("out");a.innerHTML=authHTML();return}
  document.body.classList.remove("out");lo.hidden=false;rail.hidden=false;
  const mine=view==="user"&&vname.toLowerCase()===myName().toLowerCase();
  rail.innerHTML='<span class="mark">s</span>'+[["feed","home","Home"],["explore","search","Search"],["new","plus","Create"],["me","user","Profile"]].map(([k,i,l])=>`<button data-nav="${k}" title="${l}" aria-label="${l}" class="${(k==="feed"&&view==="feed")||(k==="explore"&&view==="explore")||(k==="me"&&mine)?"on":""}">${ic(i,28,(k==="feed"&&view==="feed")||(k==="me"&&mine))}</button>`).join("");
@@ -149,7 +165,9 @@ document.addEventListener("input",e=>{const t=e.target;if(t.id==="nt")draft.new=
 document.addEventListener("click",async e=>{
  const t=e.target.closest("button,.ring"),pe=e.target.closest("[data-p]");if(!t)return;
  try{
-  if(t.id==="eye"){const i=$("#pw"),show=i.type==="password";i.type=show?"text":"password";t.innerHTML=ic(show?"eyeoff":"eye",22);t.setAttribute("aria-label",show?"Hide password":"Show password")}
+  if(t.id==="eye"){const i=$("#pw"),show=i.type==="password";i.type=show?"text":"password";t.innerHTML=ic(show?"eyeoff":"eye",20);t.setAttribute("aria-label",show?"Hide password":"Show password")}
+  else if(t.id==="fg"){const em=$("#em").value.trim();if(!em)throw new Error("Type your email first");const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});if(error)throw error;toast("Check your email for a reset link.")}
+  else if(t.id==="upd"){const pw=$("#pw").value;if(pw.length<6)throw new Error("Password needs 6+ characters");const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;recovery=false;toast("Password updated");location.hash="#/";await load();render()}
   else if(t.id==="sw"){mode=mode==="login"?"signup":"login";render()}
   else if(t.id==="go"){
    const em=$("#em").value.trim(),pw=$("#pw").value;
@@ -183,7 +201,7 @@ document.addEventListener("click",async e=>{
  }catch(err){fail(err)}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.ci){e.target.closest("[data-p]").querySelector("[data-c]").click()}
- if(e.key==="Enter"&&["em","pw","un"].includes(e.target.id)){$("#go").click()}});
+ if(e.key==="Enter"&&["em","pw","un"].includes(e.target.id)){const b=$("#go")||$("#upd");b&&b.click()}});
 document.addEventListener("change",async e=>{
  const f=e.target.files&&e.target.files[0];if(!f)return;
  try{
@@ -197,6 +215,7 @@ async function start(session){
  try{if(me){await load();if(!PR[me.id]){await new Promise(r=>setTimeout(r,800));await load()}}}catch(e){fail(e)}
  route();render();
 }
-let lastTok;sb.auth.onAuthStateChange((_ev,s)=>{const k=s?s.access_token:"none";if(k===lastTok&&_ev!=="SIGNED_OUT")return;lastTok=k;setTimeout(()=>start(s),0)});
+let lastTok;sb.auth.onAuthStateChange((_ev,s)=>{if(_ev==="PASSWORD_RECOVERY"){recovery=true;if(s)me=s.user;setTimeout(render,0);return}
+ const k=s?s.access_token:"none";if(k===lastTok&&_ev!=="SIGNED_OUT")return;lastTok=k;setTimeout(()=>start(s),0)});
 setTimeout(()=>{if($("#app").textContent.trim()==="loading…")$("#app").innerHTML='<p class="mut" style="text-align:center">Still loading? Close other scrawl tabs, then refresh.</p>'},8000);
 </script></body></html>
