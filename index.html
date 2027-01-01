@@ -112,7 +112,19 @@ html[data-theme^="neon"] .cta,html[data-theme^="neon"] .btn{box-shadow:0 0 14px 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .rail[hidden]{display:none}
 body.out .setbtn{left:auto;right:12px;top:calc(12px + env(safe-area-inset-top,0));bottom:auto}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;z-index:9;display:none;max-width:90vw}
+.cnt{font-weight:600;font-size:14px}
+.vc{background:none;border:0;color:var(--mut);cursor:pointer;padding:2px 12px 14px;font-size:14px;display:block}.vc:hover{color:var(--ink)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(430px,100vw);background:var(--card);border-left:1px solid var(--line);z-index:15;display:flex;flex-direction:column;transform:translateX(102%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s;box-shadow:-10px 0 50px rgba(var(--gl),.16);padding-top:env(safe-area-inset-top,0)}
+.drawer.open{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.dback{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:14;opacity:0;pointer-events:none;transition:opacity .3s}.dback.open{opacity:1;pointer-events:auto}
+.dwrap{display:flex;flex-direction:column;height:100%;min-height:0}
+.dhd{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);font-size:16px}
+.dpost{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);overflow:hidden}
+.dpost span{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlist{flex:1;overflow-y:auto;padding:6px 16px;min-height:0}
+.dc{display:flex;gap:10px;align-items:flex-start;padding:10px 0}.dct{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}.dcb{display:flex;flex-direction:column}
+.drawer .add{border-top:1px solid var(--line);margin-top:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0))}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;z-index:30;display:none;max-width:90vw}
 .rail{overflow-y:auto;scrollbar-width:none}.rail::-webkit-scrollbar{display:none}.rail .rset{margin-top:auto}
 .setbtn{display:none}body.out .setbtn{display:grid}
 .mini{background:none;border:0;color:var(--mut);cursor:pointer;font-size:12px;padding:2px 4px;transition:color .2s,text-shadow .2s}.mini:hover{color:var(--blue);text-shadow:0 0 10px rgba(var(--gl),.9)}
@@ -127,6 +139,7 @@ body.out .setbtn{left:auto;right:12px;top:calc(12px + env(safe-area-inset-top,0)
 <main id="app"><p class="mut">loading…</p></main>
 <button class="setbtn" id="setbtn" aria-label="Settings" title="Settings"></button>
 <div class="modal" id="modal" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Comments" aria-hidden="true"></aside><div class="dback" id="dback"></div>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous" onerror="document.getElementById('app').innerHTML='<p class=&quot;mut&quot; style=&quot;text-align:center&quot;>Couldn’t load a required script. Check your connection and refresh.</p>'"></script>
 <script>
@@ -139,7 +152,7 @@ const MEDIA=SUPABASE_URL+"/storage/v1/object/public/media/";
 const img=u=>(u&&u.startsWith(MEDIA)&&/^[\w:\/.\-]+$/.test(u))?u:"";
 const mediaPath=u=>img(u)?u.slice(MEDIA.length):null;
 const rmMedia=u=>{const p=mediaPath(u);if(p)sb.storage.from("media").remove([p]).then(()=>{},()=>{})};
-const PAGE=30,escLike=s=>String(s).replace(/[\\%_]/g,"\\$&"),POSTSEL="*, comments(id,user_id,body,created_at), likes(user_id), votes(user_id,value)";
+const PAGE=30,escLike=s=>String(s).replace(/[\\%_]/g,"\\$&"),POSTSEL="*, comments(id,user_id,body,created_at), likes(user_id)";
 let me=null,PR={},P=[],X=[],F=[],PEOPLE=[],REP=[],CNT={},VBAN=false,isAdmin=false,banned=false,
  view="feed",vname="",vtag="",sub="",q="",mode="login",draft={},file=null,editing=false,busy=false,feedMode="all",recovery=false,popId=null,animate=true,
  postLimit=PAGE,pageLoading=false,navId=0,editPost=null,qt=null;const LK=new Set();
@@ -152,7 +165,7 @@ function fail(e){let m=(e&&e.message)||String(e);const c=e&&e.code;
  else if(c==="23505"||/duplicate key/i.test(m))m="That’s already taken.";
  else if(/Database error saving new user/i.test(m))m="That username is taken or not allowed. Try another one.";
  else if(/mime type/i.test(m))m="Unsupported file type. Use JPG, PNG, WebP or GIF.";
- else if(/maximum allowed size|too large|Payload/i.test(m))m="That image is too large (max 4 MB).";
+ else if(/maximum allowed size|too large|Payload/i.test(m))m="That image is too large (max 10 MB).";
  toast(m)}
 const fmt=t=>esc(t).replace(/(^|[\s(])#([\p{L}\p{N}_]{1,30})/gu,(m,p,w)=>`${p}<button class="tag" data-tag="${w}">#${w}</button>`);
 const tagsOf=b=>{const r=new Set();for(const m of String(b||"").matchAll(/(^|[\s(])#([\p{L}\p{N}_]{1,30})/gu))r.add(m[2].toLowerCase());return r};
@@ -166,7 +179,7 @@ const ids=(list,extra=[])=>{const s=new Set(extra);list.forEach(p=>{s.add(p.user
 /* ---------- routing ---------- */
 function route(){
  const h=(location.hash||"").replace(/^#\/?/,"").split("/").filter(Boolean).map(x=>{try{return decodeURIComponent(x)}catch(e){return x}});
- sub="";editing=false;editPost=null;animate=true;postLimit=PAGE;VBAN=false;
+ sub="";editing=false;editPost=null;openPost=null;animate=true;postLimit=PAGE;VBAN=false;
  if(h[0]==="explore")view="explore";
  else if(h[0]==="tag"&&h[1]){view="tag";vtag=h[1].toLowerCase()}
  else if(h[0]==="admin"&&isAdmin)view="admin";
@@ -230,7 +243,7 @@ async function loadPage(){
 }
 async function reload(){await loadBase();await loadPage();render()}
 async function upload(f,kind){
- if(f.size>4e6)throw new Error("Image is over 4 MB");
+ if(f.size>10e6)throw new Error("Image is over 10 MB");
  const ext=(f.type.split("/")[1]||"png").replace("jpeg","jpg"),path=`${me.id}/${kind}-${Date.now()}.${ext}`;
  const r=await sb.storage.from("media").upload(path,f,{contentType:f.type});
  if(r.error){if(/row-level security/i.test(r.error.message))throw new Error("Upload limit reached (60 files) or account restricted. Delete old photo posts and try again.");throw r.error}
@@ -240,7 +253,6 @@ async function upload(f,kind){
 /* ---------- views ---------- */
 function av(id,size){const u=PR[id]||{},i=img(u.avatar_url);return `<div class="ring" data-u="${esc(id)}" tabindex="0" role="link" aria-label="${esc(u.username||"profile")}"><div class="av" style="${i?`background-image:url('${esc(i)}');`:""}${size?`width:${size}px;height:${size}px;`:""}">${i?"":esc((u.username||"?")[0].toUpperCase())}</div></div>`}
 const nm=id=>`<button class="nm" data-u="${esc(id)}">${esc((PR[id]||{}).username||"ghost")}</button>`;
-const score=p=>p.votes.reduce((a,v)=>a+v.value,0);
 const isF=id=>F.some(f=>f.follower_id===me.id&&f.following_id===id);
 const fbtn=id=>id===me.id?"":`<button class="btn sm ${isF(id)?"gr":""} sp" data-follow="${esc(id)}">${isF(id)?"Following":"Follow"}</button>`;
 const person=id=>`<div class="hd">${av(id)}<div>${nm(id)}<div class="tm">${esc(((PR[id]||{}).bio||"").slice(0,60))}</div></div>${fbtn(id)}</div>`;
@@ -260,18 +272,16 @@ function authHTML(){const su=mode==="signup";
 const recHTML=()=>`<div class="authwrap"><div class="acol">${LOGO}<h1>Set a new<br>password</h1><p class="sw">Pick something you’ll remember.</p><div class="fields">${pwRow("new-password")}</div><button class="cta" id="upd">Update password</button></div></div>`;
 
 function postHTML(p){
- const cs=[...p.comments].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)),
- mv=(p.votes.find(v=>v.user_id===me.id)||{}).value||0,liked=p.likes.some(l=>l.user_id===me.id),pic=img(p.image_url),own=p.user_id===me.id,ed=editPost===p.id;
+ const liked=p.likes.some(l=>l.user_id===me.id),pic=img(p.image_url),own=p.user_id===me.id,ed=editPost===p.id,nc=p.comments.length;
  return `<article class="post" data-p="${esc(p.id)}"><div class="hd">${av(p.user_id)}<div>${nm(p.user_id)}<div class="tm">${ago(p.created_at)}${p.edited_at?" · edited":""}</div></div><span class="acts2">${own&&!ed?'<button class="mini" data-edit>Edit</button>':""}${own||isAdmin?'<button class="mini" data-del>Delete</button>':""}${own?"":'<button class="mini" data-report>Report</button>'}</span></div>
  ${pic?`<img class="pic" src="${esc(pic)}" alt="" loading="lazy">`:""}${ed?`<div style="padding:0 12px"><textarea id="ep" maxlength="500">${esc(draft.ep||"")}</textarea><div class="row2"><button class="btn sm" data-esave>Save</button><button class="btn sm gr" data-ecancel>Cancel</button></div></div>`:(!pic&&p.body?`<div class="big">${fmt(p.body)}</div>`:"")}
- <div class="act"><button data-like aria-label="like">${heart(liked,p.id===popId)}</button><button data-fc aria-label="comment">${ic("cm")}</button>
- <div class="vt"><button data-v="1" class="${mv>0?"on":""}" aria-label="upvote">▲</button><span>${score(p)}</span><button data-v="-1" class="${mv<0?"on":""}" aria-label="downvote">▼</button></div></div>
+ <div class="act"><button data-like aria-label="like">${heart(liked,p.id===popId)}</button><button data-fc aria-label="Open comments">${ic("cm")}<span class="cnt">${nc}</span></button></div>
  <div class="lk">${p.likes.length} like${p.likes.length===1?"":"s"}</div>
  ${!ed&&pic&&p.body?`<div class="cap"><b>${esc((PR[p.user_id]||{}).username||"ghost")}</b> ${fmt(p.body)}</div>`:""}
- ${cs.map(c=>`<div class="cmt" data-cid="${esc(c.id)}"><span><b>${esc((PR[c.user_id]||{}).username||"ghost")}</b> ${fmt(c.body)}</span>${c.user_id===me.id||isAdmin?'<button class="mini" data-delc aria-label="Delete comment">✕</button>':""}${c.user_id!==me.id?'<button class="mini" data-reportc aria-label="Report comment">⚑</button>':""}</div>`).join("")}
- <div class="add"><input type="text" maxlength="300" placeholder="Add a comment…" data-ci="${esc(p.id)}" value="${esc(draft[p.id]||"")}"><button class="lnk" data-c>Post</button></div></article>`}
+ <button class="vc" data-fc>${nc?`View all ${nc} comment${nc===1?"":"s"}`:"Add a comment…"}</button></article>`}
 
-function render(){
+function render(){renderMain();renderDrawer()}
+function renderMain(){
  const a=$("#app"),rail=$("#rail"),lo=$("#lo");a.className=animate?"anim":"";animate=false;
  if(recovery){rail.hidden=true;lo.hidden=true;document.body.classList.add("out");a.innerHTML=recHTML();return}
  if(!me){rail.hidden=true;lo.hidden=true;document.body.classList.add("out");a.innerHTML=authHTML();return}
@@ -285,7 +295,7 @@ function render(){
   const fl=new Set(F.filter(f=>f.follower_id===me.id).map(f=>f.following_id)),ps=feedMode==="fol"?P.filter(p=>fl.has(p.user_id)||p.user_id===me.id):P;
   h=(banned?'<div class="note">Your account is restricted. You can read, but not post or comment.</div>':"")+`<div class="box comp"><textarea id="nt" maxlength="500" placeholder="What's on your mind? Try a #tag">${esc(draft.new||"")}</textarea><div class="crow"><label class="lnk" style="cursor:pointer" tabindex="0">📷 Photo<input type="file" id="pf" hidden accept="image/png,image/jpeg,image/webp,image/gif"></label><span class="tm">${esc(file?file.name:"")}</span><button class="btn" id="pb" ${busy?"disabled":""}>${busy?"Sharing…":"Share"}</button></div></div><div class="pills"><button class="pill ${feedMode==="all"?"on":""}" data-fm="all">All</button><button class="pill ${feedMode==="fol"?"on":""}" data-fm="fol">Following</button></div>`+(ps.map(postHTML).join("")||`<p class="mut" style="text-align:center">${feedMode==="fol"?"Follow people to see their posts here.":"No posts yet. Be the first!"}</p>`)+more(P.length>=postLimit);
  }else if(view==="explore"){
-  const s=q.trim(),hot=p=>score(p)+p.likes.length,list=s?X:[...P].sort((a,b)=>hot(b)-hot(a));
+  const s=q.trim(),hot=p=>p.likes.length+p.comments.length,list=s?X:[...P].sort((a,b)=>hot(b)-hot(a));
   h=`<div style="padding:0 12px"><input type="text" id="sq" placeholder="Search people and posts" value="${esc(q)}"></div>${trend()}<h3>People</h3>`+(PEOPLE.map(u=>person(u.id)).join("")||'<p class="mut">No one found.</p>')+`<h3>${s?"Posts":"Popular"}</h3>`+(list.map(postHTML).join("")||'<p class="mut">Nothing found.</p>')+more(s&&X.length>=postLimit);
  }else if(view==="tag"){
   const ps=allP().filter(p=>tagsOf(p.body).has(vtag));
@@ -311,16 +321,35 @@ function render(){
 }
 setInterval(()=>{const f=document.activeElement;if(me&&!recovery&&!pageLoading&&!(f&&(f.tagName==="INPUT"||f.tagName==="TEXTAREA")&&f.value))reload().catch(()=>{})},20000);
 
+let openPost=null,stickEnd=false;
+function drawerHTML(p){
+ const cs=[...p.comments].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)),u=PR[p.user_id]||{};
+ const snip=(p.body||"[photo]").replace(/\s+/g," ").slice(0,90);
+ return `<div class="dwrap" data-p="${esc(p.id)}"><div class="dhd"><b>Comments (${cs.length})</b><button class="mini" data-dclose aria-label="Close comments" style="font-size:20px">✕</button></div>
+ <div class="dpost">${av(p.user_id,30)}<div style="min-width:0"><b>${esc(u.username||"ghost")}</b> <span>${esc(snip)}</span></div></div>
+ <div class="dlist">${cs.map(c=>`<div class="dc" data-cid="${esc(c.id)}">${av(c.user_id,30)}<div class="dct"><b>${esc((PR[c.user_id]||{}).username||"ghost")}</b> ${fmt(c.body)}<div class="tm">${ago(c.created_at)}</div></div><span class="dcb">${c.user_id===me.id||isAdmin?'<button class="mini" data-delc aria-label="Delete comment">✕</button>':""}${c.user_id!==me.id?'<button class="mini" data-reportc aria-label="Report comment">⚑</button>':""}</span></div>`).join("")||'<p class="mut" style="padding:28px 0;text-align:center">No comments yet.<br>Start the conversation.</p>'}</div>
+ <div class="add"><input type="text" id="cin" maxlength="300" placeholder="Add a comment…" data-ci="${esc(p.id)}" value="${esc(draft[p.id]||"")}"><button class="lnk" data-c>Post</button></div></div>`}
+function renderDrawer(){
+ const d=$("#drawer"),b=$("#dback"),p=(openPost&&me&&!recovery)?findPost(openPost):null;
+ if(!p){openPost=null;d.classList.remove("open");b.classList.remove("open");d.setAttribute("aria-hidden","true");return}
+ const f=document.activeElement,keep=f&&f.id==="cin"?f.selectionStart:null,old=d.querySelector(".dlist"),st=old?old.scrollTop:0;
+ d.innerHTML=drawerHTML(p);d.classList.add("open");b.classList.add("open");d.setAttribute("aria-hidden","false");
+ const l=d.querySelector(".dlist");if(l)l.scrollTop=stickEnd?l.scrollHeight:st;stickEnd=false;
+ if(keep!==null){const n=$("#cin");if(n){n.focus();try{n.setSelectionRange(keep,keep)}catch(e){}}}
+}
+function closeDrawer(){if(!openPost)return;openPost=null;renderDrawer()}
+
 /* ---------- events ---------- */
 document.addEventListener("input",e=>{const t=e.target;if(t.id==="nt")draft.new=t.value;if(t.id==="ep")draft.ep=t.value;if(t.dataset.ci)draft[t.dataset.ci]=t.value;
  if(t.id==="sq"){q=t.value;clearTimeout(qt);qt=setTimeout(async()=>{postLimit=PAGE;const id=++navId;try{await loadPage()}catch(e){fail(e)}if(id!==navId)return;render()},300)}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeDrawer()}
  if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.ci){e.target.closest("[data-p]").querySelector("[data-c]").click()}
  if(e.key==="Enter"&&["em","pw","un"].includes(e.target.id)){const b=$("#go")||$("#upd");b&&b.click()}
  if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("ring")){e.preventDefault();e.target.click()}
  if((e.key==="Enter"||e.key===" ")&&e.target.tagName==="LABEL"){e.preventDefault();const i=e.target.querySelector("input[type=file]");i&&i.click()}});
 document.addEventListener("click",async e=>{
  if(e.target.id==="modal"){closeModal();return}
+ if(e.target.id==="dback"){closeDrawer();return}
  const t=e.target.closest("button,.ring"),pe=e.target.closest("[data-p]"),ce=e.target.closest("[data-cid]"),re=e.target.closest("[data-rid]");if(!t)return;
  const key=(t.id||"")+"|"+Object.entries(t.dataset).map(x=>x.join("=")).join("&")+"|"+(pe?pe.dataset.p:"")+(ce?ce.dataset.cid:"")+(re?re.dataset.rid:"");
  if(LK.has(key))return;LK.add(key);
@@ -370,10 +399,9 @@ document.addEventListener("click",async e=>{
    const {error}=await sb.from("reports").insert(row);if(error&&error.code==="23505"){toast("You already reported this.");return}if(error)throw error;toast("Reported. Thanks!")}
   else if(t.dataset.like!==undefined&&pe){const id=pe.dataset.p,p=findPost(id);if(!p.likes.some(l=>l.user_id===me.id))popId=id;
    const r=p.likes.some(l=>l.user_id===me.id)?await sb.from("likes").delete().match({post_id:id,user_id:me.id}):await sb.from("likes").insert({post_id:id,user_id:me.id});if(r.error)throw r.error;await reload()}
-  else if(t.dataset.fc!==undefined&&pe){pe.querySelector("[data-ci]").focus()}
-  else if(t.dataset.v&&pe){const id=pe.dataset.p,v=+t.dataset.v,p=findPost(id),cur=(p.votes.find(x=>x.user_id===me.id)||{}).value;
-   const r=cur===v?await sb.from("votes").delete().match({post_id:id,user_id:me.id}):await sb.from("votes").upsert({post_id:id,user_id:me.id,value:v},{onConflict:"post_id,user_id"});if(r.error)throw r.error;await reload()}
-  else if(t.dataset.c!==undefined&&pe){const inp=pe.querySelector("[data-ci]"),v=inp.value.trim();if(!v)return;inp.value="";draft[pe.dataset.p]="";
+  else if(t.dataset.fc!==undefined&&pe){openPost=pe.dataset.p;stickEnd=true;renderDrawer();const n=$("#cin");n&&n.focus()}
+  else if(t.dataset.dclose!==undefined){closeDrawer()}
+  else if(t.dataset.c!==undefined&&pe){const inp=pe.querySelector("[data-ci]"),v=inp.value.trim();if(!v)return;inp.value="";draft[pe.dataset.p]="";stickEnd=true;
    const {error}=await sb.from("comments").insert({post_id:pe.dataset.p,user_id:me.id,body:v});if(error){draft[pe.dataset.p]=v;inp.value=v;throw error}await reload()}
   else if(t.id==="ed"){editing=!editing;render()}
   else if(t.id==="su"){const n=$("#nun").value.trim(),cur=myName();if(!/^[A-Za-z0-9_.-]{2,20}$/.test(n))throw new Error("Username: 2–20 characters, letters, numbers, _ . or - only.");if(n===cur)return;
